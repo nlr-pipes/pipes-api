@@ -1,5 +1,10 @@
+# Registry and tag of the Python base image. The defaults pull python:3.12-slim from Docker Hub.
+# A build system can pass a Docker Hub mirror, e.g. --build-arg DOCKERHUB_REGISTRY=<mirror>/docker-hub
+ARG DOCKERHUB_REGISTRY=docker.io
+ARG BASE_IMAGE_TAG=3.12-slim
+
 # Build stage - includes build tools and compiles dependencies
-FROM python:3.12-slim AS builder
+FROM ${DOCKERHUB_REGISTRY}/library/python:${BASE_IMAGE_TAG} AS builder
 
 # Set build environment variables
 ENV PIP_NO_CACHE_DIR=1 \
@@ -24,7 +29,7 @@ COPY requirements.txt requirements-dev.txt ./
 RUN pip install --upgrade pip setuptools wheel && pip install -r requirements-dev.txt
 
 # Production stage - minimal runtime image
-FROM python:3.12-slim AS runtime
+FROM ${DOCKERHUB_REGISTRY}/library/python:${BASE_IMAGE_TAG} AS runtime
 
 # Set runtime environment variables
 ENV LC_ALL=C.UTF-8 \
